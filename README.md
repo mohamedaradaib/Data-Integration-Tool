@@ -1,59 +1,64 @@
-# Team Workflow Tracker
+# Team Workflow Platform
 
-A team workflow tracker for creating, assigning, prioritizing, and tracking tasks. The app uses FastAPI for its API, Streamlit for the board and analytics, and SQLite for persistent local storage. Optional AI workload insights are generated only when explicitly requested.
+Team Workflow Platform helps teams keep tasks organized. You can create work, assign it to people, set priorities and due dates, and move tasks from to do to done.
 
 ## Features
 
 - Create, edit, and delete team tasks
-- Track task status (to do, in progress, done) and priority
-- Add descriptions, assignees, and optional due dates
-- Search tasks and filter by status
-- Review completion rate, overdue work, priority, and assignee workload
-- Optionally request AI-generated workload insights and recommendations
-- Use the REST API directly or through the Streamlit interface
-- Persist tasks in a local SQLite database
+- Assign tasks and set priorities and due dates
+- Track task status and filter the task list
+- View basic completion, overdue, and workload analytics
+
+## Tech Stack
+
+- Python
+- FastAPI
+- Streamlit
+- SQLite
+- uv
+
+## How It Works
+The Streamlit interface is where you manage tasks, while FastAPI handles the task operations in the background and SQLite saves everything in `workflow.db`. The app also shows basic analytics for completed, overdue, and assigned work.
 
 ## Getting Started
+### Prerequisites
 
-Requires Python 3.14+ and [uv](https://docs.astral.sh/uv/).
+- [uv](https://docs.astral.sh/uv/)
+
+### Installation
+
+1. Clone the repository and install the dependencies:
 
 ```bash
+git clone https://github.com/mohamedaradaib/Team-Workflow-Tracker.git
+cd Team-Workflow-Tracker
 uv sync
+```
+
+### Run the Application
+
+Open two terminals from the project root.
+
+#### Terminal 1: Start the API
+
+```bash
 uv run uvicorn main:app --reload --port 8000
 ```
 
-In another terminal, launch the Streamlit app:
+#### Terminal 2: Start the app
 
 ```bash
 uv run streamlit run streamlit_app.py
 ```
 
-Open the Streamlit URL (usually http://localhost:8501). The API documentation is available at http://localhost:8000/docs.
+Open the Streamlit address shown in the terminal, usually http://localhost:8501.
 
-The database is created as `workflow.db` in the current directory. Set `TRACKER_DB_PATH` to use a different path. Set `TRACKER_API_URL` if the Streamlit app needs to connect to an API at a non-default URL.
+Keep both terminals running while you use the app.
 
-## Optional AI Insights
+The database is stored in `workflow.db`. To use a different location, set `TRACKER_DB_PATH` before starting the API.
 
-Set `OPENAI_API_KEY` in the FastAPI server environment to enable the **Generate AI insights** action in the Analytics tab. Set `OPENAI_MODEL` to override the default `gpt-4o-mini` model. Without an API key, the task tracker and deterministic analytics continue to work normally.
-
-AI requests are never made automatically. When a user explicitly requests insights, the API sends task titles, assignees, statuses, priorities, and due dates to OpenAI; task descriptions are excluded. The response summarizes workload and suggests next steps but does not modify tasks. Up to 100 recent task records are included alongside aggregate metrics for all tasks.
-
-## API
-
-- `GET /tasks` — list tasks; accepts optional `status` and `assignee` filters
-- `POST /tasks` — create a task
-- `PATCH /tasks/{task_id}` — update task fields
-- `DELETE /tasks/{task_id}` — delete a task
-- `POST /analytics/insights` — request opt-in AI workload insights (requires `OPENAI_API_KEY`)
-- `GET /health` — health check
-
-Task statuses are `todo`, `in_progress`, and `done`. Priorities are `low`, `medium`, and `high`.
-
-## Tests
-
-```bash
-uv run python -m unittest discover -s tests
-```
+## Screenshots
+![Team Workflow Tracker](image.png)
 
 ## License
 
