@@ -1,75 +1,50 @@
-# RAG System
+# Team Workflow Tracker
 
-A retrieval-augmented generation (RAG) app that answers questions from uploaded content and cites the supporting passages.
+A general-purpose team workflow tracker for creating, assigning, prioritizing, and tracking tasks. The app uses FastAPI for its API, Streamlit for the board, and SQLite for persistent local storage.
 
 ## Features
 
-- Upload PDF, DOCX, HTML, Markdown, TXT, and CSV files
-- Extract text and split documents into overlapping chunks
-- Create embeddings with OpenAI `text-embedding-3-large`
-- Store and search document chunks in Qdrant using vector and lexical ranking
-- Ask follow-up questions with recent conversation context
-- Inspect cited passages with page numbers or chunk references when available
-- View and delete indexed documents from the main-page library
-- Run ingestion and query workflows asynchronously through Inngest
-
-## How It Works
-
-The Streamlit app sends uploaded files to FastAPI. Inngest runs the ingestion workflow, which extracts and chunks the text, creates embeddings, and stores the chunks in Qdrant. For a question, the app retrieves relevant chunks and sends that context to `gpt-4o-mini` to generate a grounded answer with citations.
+- Create, edit, and delete team tasks
+- Track task status (to do, in progress, done) and priority
+- Add descriptions, assignees, and optional due dates
+- Search tasks and filter by status
+- Use the REST API directly or through the Streamlit interface
+- Persist tasks in a local SQLite database
 
 ## Getting Started
 
-### Prerequisites
+Requires Python 3.14+ and [uv](https://docs.astral.sh/uv/).
 
-- Docker with Docker Compose
-- Node.js and `npx` for the local Inngest development server
-- An OpenAI API key with access to the embedding and chat models
+```bash
+uv sync
+uv run uvicorn main:app --reload --port 8000
+```
 
-### Installation
+In another terminal, launch the Streamlit app:
 
-1. Create a `.env` file in the project root:
+```bash
+uv run streamlit run streamlit_app.py
+```
 
-	```env
-	OPENAI_API_KEY=your_openai_api_key
-	```
+Open the Streamlit URL (usually http://localhost:8501). The API documentation is available at http://localhost:8000/docs.
 
-2. Install the Python dependencies:
+The database is created as `workflow.db` in the current directory. Set `TRACKER_DB_PATH` to use a different path. Set `TRACKER_API_URL` if the Streamlit app needs to connect to an API at a non-default URL.
 
-	```bash
-	uv sync
-	```
+## API
 
-3. Start Qdrant:
+- `GET /tasks` — list tasks; accepts optional `status` and `assignee` filters
+- `POST /tasks` — create a task
+- `PATCH /tasks/{task_id}` — update task fields
+- `DELETE /tasks/{task_id}` — delete a task
+- `GET /health` — health check
 
-	```bash
-	docker compose up -d
-	```
+Task statuses are `todo`, `in_progress`, and `done`. Priorities are `low`, `medium`, and `high`.
 
-4. Start the Inngest development server in a separate terminal:
+## Tests
 
-	```bash
-	npx --yes inngest-cli@latest dev
-	```
-
-5. Start the FastAPI app in another terminal:
-
-	```bash
-	uv run uvicorn main:app --reload --port 8000
-	```
-
-6. Start the Streamlit app in another terminal:
-
-	```bash
-	uv run streamlit run streamlit_app.py
-	```
-
-Open Streamlits localhost url http://localhost:8501
-
-## Live Demo
-[https://rag-system-443d.up.railway.app/](https://rag-system-443d.up.railway.app/)
-
-## Screenshots
-![alt text](image.png)
+```bash
+uv run python -m unittest discover -s tests
+```
 
 ## License
 

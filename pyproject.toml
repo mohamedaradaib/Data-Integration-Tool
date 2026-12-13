@@ -1,7 +1,7 @@
 [project]
-name = "rag-system"
+name = "team-workflow-tracker"
 version = "0.1.0"
-description = "RAG System for question answering"
+description = "A general-purpose team workflow tracker"
 readme = "README.md"
 authors = [
     { name = "Mohamed Aradaib", email = "mohamedaradaib1@gmail.com" }
@@ -9,22 +9,15 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.141.1",
-    "inngest>=0.5.19",
-    "llama-index-core>=0.14.23",
-    "llama-index-readers-file>=0.6.0",
-    "openai>=2.53.0",
-    "python-dotenv>=1.2.2",
-    "docx2txt>=0.8",
-    "qdrant-client>=1.19.0",
     "streamlit>=1.61.1",
     "uvicorn>=0.52.1",
 ]
 
+[dependency-groups]
+dev = ["httpx2>=2.13.1"]
+
 [tool.uv]
 package = false
-
-[project.scripts]
-rag-system = "main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.0,<0.13.0"]
