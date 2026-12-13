@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from enum import StrEnum
 import os
 from pathlib import Path
@@ -7,6 +7,12 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from ai_insights import (
+    MAX_TASK_SAMPLE,
+    AIInsightsNotConfigured,
+    AIInsightsProviderError,
+    generate_workload_insights,
+)
 from task_store import TaskStore
 
 
@@ -98,6 +104,13 @@ class TaskRead(BaseModel):
     updated_at: datetime
 
 
+class AIInsightsRead(BaseModel):
+    insights: str
+    generated_at: datetime
+    task_count: int
+    sampled_task_count: int
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     database_path = Path(os.getenv("TRACKER_DB_PATH", "workflow.db"))
@@ -161,3 +174,23 @@ def delete_task(task_id: int, store: TaskStore = Depends(get_task_store)) -> Res
     if not store.delete_task(task_id):
         raise HTTPException(status_code=404, detail="Task not found")
     return Response(status_code=204)
+
+
+@app.post("/analytics/insights", response_model=AIInsightsRead)
+def create_ai_insights(store: TaskStore = Depends(get_task_store)) -> dict:
+    tasks = store.list_tasks()
+    if not tasks:
+        raise HTTPException(status_code=400, detail="Create at least one task first")
+    try:
+        insights = generate_workload_insights(tasks)
+    except AIInsightsNotConfigured as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except AIInsightsProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return {
+        "insights": insights,
+        "generated_at": datetime.now(timezone.utc),
+        "task_count": len(tasks),
+        "sampled_task_count": min(len(tasks), MAX_TASK_SAMPLE),
+    }

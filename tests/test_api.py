@@ -14,7 +14,11 @@ class TaskApiTests(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.database_path = Path(self.temp_dir.name) / "api.db"
         self.environment = patch.dict(
-            os.environ, {"TRACKER_DB_PATH": str(self.database_path)}
+            os.environ,
+            {
+                "TRACKER_DB_PATH": str(self.database_path),
+                "OPENAI_API_KEY": "",
+            },
         )
         self.environment.start()
         self.client_context = TestClient(app)
@@ -72,6 +76,26 @@ class TaskApiTests(unittest.TestCase):
 
     def test_health_endpoint(self):
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
+
+    def test_ai_insights_requires_a_task_and_api_key(self):
+        empty_result = self.client.post("/analytics/insights")
+        self.assertEqual(empty_result.status_code, 400)
+
+        self.client.post("/tasks", json={"title": "Prepare review"})
+        missing_key = self.client.post("/analytics/insights")
+        self.assertEqual(missing_key.status_code, 503)
+        self.assertIn("OPENAI_API_KEY", missing_key.json()["detail"])
+
+    def test_ai_insights_endpoint_returns_opt_in_result(self):
+        self.client.post("/tasks", json={"title": "Prepare review"})
+        with patch("main.generate_workload_insights", return_value="Review capacity"):
+            result = self.client.post("/analytics/insights")
+
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["insights"], "Review capacity")
+        self.assertEqual(result.json()["task_count"], 1)
+        self.assertEqual(result.json()["sampled_task_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

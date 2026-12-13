@@ -6,6 +6,8 @@ from urllib.request import Request, urlopen
 
 import streamlit as st
 
+from analytics import analyze_tasks
+
 
 STATUSES = ("todo", "in_progress", "done")
 STATUS_LABELS = {
@@ -35,8 +37,13 @@ def api_request(method: str, path: str, payload: dict | None = None) -> dict | l
     try:
         with urlopen(request, timeout=10) as response:
             if response.status == 204:
+                if method in {"POST", "PATCH", "DELETE"}:
+                    st.session_state.pop("ai_insights_result", None)
                 return None
-            return json.loads(response.read())
+            result = json.loads(response.read())
+            if method in {"POST", "PATCH", "DELETE"}:
+                st.session_state.pop("ai_insights_result", None)
+            return result
     except HTTPError as exc:
         try:
             detail = json.loads(exc.read()).get("detail", str(exc))
@@ -223,6 +230,78 @@ def filter_tasks(
     return filtered
 
 
+def _render_analytics(tasks: list[dict]) -> None:
+    metrics = analyze_tasks(tasks)
+    metric_cols = st.columns(4)
+    metric_cols[0].metric("Completion rate", f'{metrics["completion_rate"]}%')
+    metric_cols[1].metric("Overdue", metrics["overdue_tasks"])
+    metric_cols[2].metric("High-priority open", metrics["high_priority_open_tasks"])
+    metric_cols[3].metric("Unassigned open", metrics["unassigned_open_tasks"])
+
+    chart_cols = st.columns(2)
+    with chart_cols[0]:
+        st.subheader("Tasks by status")
+        status_data = {
+            "Status": [STATUS_LABELS[status] for status in STATUSES],
+            "Tasks": [metrics["status_counts"][status] for status in STATUSES],
+        }
+        if metrics["total_tasks"]:
+            st.bar_chart(status_data, x="Status", y="Tasks")
+        else:
+            st.caption("Add tasks to see status distribution.")
+    with chart_cols[1]:
+        st.subheader("Open workload by assignee")
+        workload = metrics["workload_by_assignee"]
+        if workload:
+            workload_data = {
+                "Assignee": list(workload),
+                "Open tasks": list(workload.values()),
+            }
+            st.bar_chart(
+                workload_data,
+                x="Assignee",
+                y="Open tasks",
+                horizontal=True,
+            )
+        else:
+            st.caption("No open tasks to compare.")
+
+    st.divider()
+    st.subheader("AI workload insights")
+    st.info(
+        "AI is optional. When you select Generate insights, task titles, assignees, "
+        "statuses, priorities, and due dates are sent to OpenAI. Descriptions are "
+        "excluded, and AI suggestions never change tasks."
+    )
+    if st.button(
+        "Generate AI insights",
+        type="primary",
+        disabled=not tasks,
+        key="generate_ai_insights",
+    ):
+        try:
+            result = api_request("POST", "/analytics/insights")
+        except TrackerApiError as exc:
+            st.error(str(exc))
+        else:
+            if (
+                not isinstance(result, dict)
+                or not isinstance(result.get("insights"), str)
+                or not isinstance(result.get("task_count"), int)
+                or not isinstance(result.get("generated_at"), str)
+            ):
+                st.error("The tracker API returned an invalid AI insights response.")
+            else:
+                st.session_state["ai_insights_result"] = result
+
+    result = st.session_state.get("ai_insights_result")
+    if result:
+        st.caption(
+            f'Generated for {result["task_count"]} tasks at {result["generated_at"]}.'
+        )
+        st.markdown(result["insights"])
+
+
 def main() -> None:
     st.set_page_config(page_title="Team Workflow Tracker", layout="wide")
     st.markdown(
@@ -315,39 +394,44 @@ def main() -> None:
 
     _summary_cards(tasks)
 
-    search_col, status_col = st.columns([2, 1])
-    with search_col:
-        search = st.text_input(
-            "Search tasks",
-            placeholder="Search title, description, or assignee",
-        )
-    with status_col:
-        status_filter = st.selectbox(
-            "Status",
-            ("all", *STATUSES),
-            format_func=lambda value: (
-                "All statuses" if value == "all" else STATUS_LABELS[value]
-            ),
-        )
+    board_tab, analytics_tab = st.tabs(["Board", "Analytics"])
+    with board_tab:
+        search_col, status_col = st.columns([2, 1])
+        with search_col:
+            search = st.text_input(
+                "Search tasks",
+                placeholder="Search title, description, or assignee",
+            )
+        with status_col:
+            status_filter = st.selectbox(
+                "Status",
+                ("all", *STATUSES),
+                format_func=lambda value: (
+                    "All statuses" if value == "all" else STATUS_LABELS[value]
+                ),
+            )
 
-    visible_tasks = filter_tasks(tasks, search, status_filter)
-    st.caption(f"Showing {len(visible_tasks)} of {len(tasks)} tasks")
-    columns = st.columns(3)
-    for column, status in zip(columns, STATUSES, strict=True):
-        status_tasks = [
-            task for task in visible_tasks if task["status"] == status
-        ]
-        with column:
-            with st.container(border=True):
-                st.subheader(f"{STATUS_LABELS[status]} ({len(status_tasks)})")
-                if not status_tasks:
-                    st.caption(
-                        "No matching tasks."
-                        if search.strip() or status_filter != "all"
-                        else "Nothing here yet."
-                    )
-                for task in status_tasks:
-                    _render_task(task)
+        visible_tasks = filter_tasks(tasks, search, status_filter)
+        st.caption(f"Showing {len(visible_tasks)} of {len(tasks)} tasks")
+        columns = st.columns(3)
+        for column, status in zip(columns, STATUSES, strict=True):
+            status_tasks = [
+                task for task in visible_tasks if task["status"] == status
+            ]
+            with column:
+                with st.container(border=True):
+                    st.subheader(f"{STATUS_LABELS[status]} ({len(status_tasks)})")
+                    if not status_tasks:
+                        st.caption(
+                            "No matching tasks."
+                            if search.strip() or status_filter != "all"
+                            else "Nothing here yet."
+                        )
+                    for task in status_tasks:
+                        _render_task(task)
+
+    with analytics_tab:
+        _render_analytics(tasks)
 
 
 if __name__ == "__main__":
