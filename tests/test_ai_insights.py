@@ -1,42 +1,29 @@
-import json
 import os
 import unittest
 from unittest.mock import Mock, patch
 
-from ai_insights import AIInsightsNotConfigured, generate_workload_insights
+from ai_insights import AIInsightsNotConfigured, generate_delivery_insights
 
 
-class GenerateWorkloadInsightsTests(unittest.TestCase):
-    def test_requires_an_api_key(self):
+class GenerateDeliveryInsightsTests(unittest.TestCase):
+    def test_requires_api_key(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
             with self.assertRaisesRegex(AIInsightsNotConfigured, "OPENAI_API_KEY"):
-                generate_workload_insights([])
+                generate_delivery_insights([])
 
-    def test_sends_only_minimized_task_metadata_on_request(self):
+    def test_generates_delivery_diagnostic(self):
         client = Mock()
-        client.responses.create.return_value.output_text = "Work is evenly distributed."
-        task = {
-            "title": "Review release",
-            "description": "Internal confidential notes",
-            "assignee": "Morgan",
-            "status": "in_progress",
-            "priority": "high",
-            "due_date": "2026-12-20",
+        client.responses.create.return_value.output_text = "Investigate repeated destination failures."
+        delivery = {
+            "external_id": "order-100",
+            "integration_name": "Customer Orders",
+            "status": "failed",
+            "attempts": 3,
+            "error": "destination unavailable",
         }
-
         with (
             patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
-            patch("ai_insights.OpenAI", return_value=client) as openai,
+            patch("ai_insights.OpenAI", return_value=client),
         ):
-            result = generate_workload_insights([task])
-
-        self.assertEqual(result, "Work is evenly distributed.")
-        openai.assert_called_once_with(api_key="test-key", timeout=30.0)
-        input_data = json.loads(client.responses.create.call_args.kwargs["input"])
-        self.assertEqual(input_data["analytics_for_all_tasks"]["total_tasks"], 1)
-        self.assertEqual(input_data["up_to_100_most_recent_tasks"][0]["title"], task["title"])
-        self.assertNotIn("description", input_data["up_to_100_most_recent_tasks"][0])
-
-
-if __name__ == "__main__":
-    unittest.main()
+            result = generate_delivery_insights([delivery])
+        self.assertEqual(result, "Investigate repeated destination failures.")
