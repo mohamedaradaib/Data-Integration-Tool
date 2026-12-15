@@ -61,6 +61,10 @@ uv run streamlit run streamlit_app.py
 
 Open the Streamlit address shown in the terminal, usually http://localhost:8501.
 
+## Live Demo
+
+## Screenshots
+
 ## License
 
 Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
