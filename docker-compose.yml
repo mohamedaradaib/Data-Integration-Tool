@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ENTERPRISE_INTEGRATION_PLATFORM_DB_PATH: /data/enterprise_integration_platform.db
+      ENTERPRISE_INTEGRATION_PLATFORM_JWT_SECRET: ${ENTERPRISE_INTEGRATION_PLATFORM_JWT_SECRET:-replace-this-for-production}
+      ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_EMAIL: ${ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_EMAIL:-admin@integration.local}
+      ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_PASSWORD: ${ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_PASSWORD:-change-me-now}
+    volumes:
+      - integration_platform_data:/data
+
+volumes:
+  integration_platform_data:

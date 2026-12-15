@@ -1,7 +1,7 @@
 [project]
-name = "team-workflow-tracker"
+name = "enterprise-integration-platform"
 version = "0.1.0"
-description = "A general-purpose team workflow tracker"
+description = "An industry-neutral enterprise integration and delivery platform"
 readme = "README.md"
 authors = [
     { name = "Mohamed Aradaib", email = "mohamedaradaib1@gmail.com" }
@@ -12,6 +12,7 @@ dependencies = [
     "openai>=2.53.0",
     "streamlit>=1.61.1",
     "uvicorn>=0.52.1",
+    "pyjwt>=2.10.1",
 ]
 
 [dependency-groups]
