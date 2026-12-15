@@ -1,6 +1,6 @@
 # Enterprise Integration Platform
 
-Enterprise Integration Platform is an industry-neutral integration platform for routing data, managing delivery retries, preserving idempotency, and producing audit trails.
+An Enterprise Integration Platform designed for routing data, managing delivery retries, preserving idempotency, and producing audit trails.
 
 ## Features
 
