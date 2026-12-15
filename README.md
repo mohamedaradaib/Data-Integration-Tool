@@ -61,25 +61,6 @@ uv run streamlit run streamlit_app.py
 
 Open the Streamlit address shown in the terminal, usually http://localhost:8501.
 
-The demo login uses `ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_EMAIL` and `ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_PASSWORD`.
-
-Keep both terminals running while you use the app.
-
-The database is stored in `enterprise_integration_hub.db`. Configure these environment variables:
-
-- `ENTERPRISE_INTEGRATION_PLATFORM_DB_PATH` - database location
-- `ENTERPRISE_INTEGRATION_PLATFORM_JWT_SECRET` - secret used to sign login tokens
-- `ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_EMAIL` - initial admin email
-- `ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_PASSWORD` - initial admin password
-- `OPENAI_API_KEY` - optional AI delivery diagnostics
-
-For local development:
-
-```bash
-export ENTERPRISE_INTEGRATION_PLATFORM_JWT_SECRET="replace-with-a-long-random-secret"
-export ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_PASSWORD="replace-with-a-strong-local-password"
-```
-
 ## License
 
 Distributed under the MIT License. See [LICENSE](LICENSE) for more information.
