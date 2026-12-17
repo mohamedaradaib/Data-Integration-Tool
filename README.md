@@ -38,8 +38,8 @@ The Streamlit interface provides an operational view while FastAPI exposes the R
 1. Clone the repository and install the dependencies:
 
 ```bash
-git clone https://github.com/mohamedaradaib/Team-Workflow-Platform.git
-cd Team-Workflow-Platform
+git clone https://github.com/mohamedaradaib/Enterprise-Integration-Platform.git
+cd Enterprise-Integration-Platform
 uv sync
 ```
 
@@ -58,8 +58,6 @@ uv run uvicorn main:app --reload --port 8000
 ```bash
 uv run streamlit run streamlit_app.py
 ```
-
-Open the Streamlit address shown in the terminal, usually http://localhost:8501.
 
 ## Live Demo
 
