@@ -10,7 +10,7 @@ import jwt
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
-from ai_insights import (
+from insights import (
     AIInsightsNotConfigured,
     AIInsightsProviderError,
     generate_delivery_insights,

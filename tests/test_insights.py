@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import Mock, patch
 
-from ai_insights import AIInsightsNotConfigured, generate_delivery_insights
+from insights import AIInsightsNotConfigured, generate_delivery_insights
 
 
 class GenerateDeliveryInsightsTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class GenerateDeliveryInsightsTests(unittest.TestCase):
         }
         with (
             patch.dict(os.environ, {"OPENAI_API_KEY": "test-key"}),
-            patch("ai_insights.OpenAI", return_value=client),
+            patch("insights.OpenAI", return_value=client),
         ):
             result = generate_delivery_insights([delivery])
         self.assertEqual(result, "Investigate repeated destination failures.")
