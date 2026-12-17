@@ -21,6 +21,7 @@ An Enterprise Integration Platform designed for routing data, managing delivery 
 - Pydantic
 - JWT
 - Docker
+- uv
 
 ## How It Works
 The Streamlit interface provides an operational view while FastAPI exposes the REST API and SQLite persists data in `enterprise_integration_platform.db`. The architecture separates API models, persistence, delivery state, analytics, audit logging.
