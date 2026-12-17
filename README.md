@@ -11,7 +11,6 @@ An Enterprise Integration Platform designed for routing data, managing delivery 
 - Record delivery attempts and configurable retry limits
 - Produce immutable-style audit events for operational actions
 - Authenticate users with JWT and role-based responder permissions
-- Generate optional AI-assisted delivery diagnostics with OpenAI
 
 ## Tech Stack
 
@@ -21,12 +20,10 @@ An Enterprise Integration Platform designed for routing data, managing delivery 
 - SQLite
 - Pydantic
 - JWT
-- OpenAI API
 - Docker
-- uv
 
 ## How It Works
-The Streamlit interface provides an operational view while FastAPI exposes the REST API and SQLite persists data in `enterprise_integration_platform.db`. The architecture separates API models, persistence, delivery state, analytics, audit logging, and optional AI reporting.
+The Streamlit interface provides an operational view while FastAPI exposes the REST API and SQLite persists data in `enterprise_integration_platform.db`. The architecture separates API models, persistence, delivery state, analytics, audit logging.
 
 ## Getting Started
 ### Prerequisites
