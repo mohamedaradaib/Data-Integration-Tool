@@ -1,6 +1,6 @@
-# Enterprise Integration Platform
+# Data Integration Tool
 
-An Enterprise Integration Platform designed for routing data, managing delivery retries, preserving idempotency, and producing audit trails.
+A Data Integration Tool designed for routing data, managing delivery retries, preserving idempotency, and producing audit trails.
 
 ## Features
 
@@ -24,7 +24,7 @@ An Enterprise Integration Platform designed for routing data, managing delivery 
 - uv
 
 ## How It Works
-The Streamlit interface provides an operational view while FastAPI exposes the REST API and SQLite persists data in `enterprise_integration_platform.db`. The architecture separates API models, persistence, delivery state, analytics, audit logging.
+The Streamlit interface provides an operational view while FastAPI exposes the REST API and SQLite persists data in `data_integration_tool.db`. The architecture separates API models, persistence, delivery state, analytics, audit logging.
 
 ## Getting Started
 ### Prerequisites

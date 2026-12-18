@@ -1,7 +1,7 @@
 [project]
-name = "enterprise-integration-platform"
+name = "data-integration-tool"
 version = "0.1.0"
-description = "An industry-neutral enterprise integration and delivery platform"
+description = "A lightweight data integration and delivery tool"
 readme = "README.md"
 authors = [
     { name = "Mohamed Aradaib", email = "mohamedaradaib1@gmail.com" }

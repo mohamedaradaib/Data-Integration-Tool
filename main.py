@@ -81,17 +81,17 @@ def verify_password(password: str, encoded: str) -> bool:
 async def lifespan(app: FastAPI):
     database_path = Path(
         os.getenv(
-            "ENTERPRISE_INTEGRATION_PLATFORM_DB_PATH",
-            "enterprise_integration_hub.db",
+            "DATA_INTEGRATION_TOOL_DB_PATH",
+            "data_integration_tool.db",
         )
     )
     app.state.store = RelayStore(database_path)
     admin_email = os.getenv(
-        "ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_EMAIL",
+        "DATA_INTEGRATION_TOOL_ADMIN_EMAIL",
         "admin@integration.local",
     ).lower()
     admin_password = os.getenv(
-        "ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_PASSWORD",
+        "DATA_INTEGRATION_TOOL_ADMIN_PASSWORD",
         "change-me-now",
     )
     if app.state.store.get_user_by_email(admin_email) is None:
@@ -100,8 +100,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Enterprise Integration Platform",
-    description="Enterprise integration hub for data routing, retries, and auditability",
+    title="Data Integration Tool",
+    description="A data integration tool for routing, retries, and auditability",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -113,10 +113,10 @@ def get_store(request: Request) -> RelayStore:
 
 
 def jwt_secret() -> str:
-    secret = os.getenv("ENTERPRISE_INTEGRATION_PLATFORM_JWT_SECRET")
+    secret = os.getenv("DATA_INTEGRATION_TOOL_JWT_SECRET")
     if not secret:
         raise RuntimeError(
-            "ENTERPRISE_INTEGRATION_PLATFORM_JWT_SECRET must be configured"
+            "DATA_INTEGRATION_TOOL_JWT_SECRET must be configured"
         )
     return secret
 

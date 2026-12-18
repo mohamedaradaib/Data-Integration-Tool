@@ -9,19 +9,19 @@ from fastapi.testclient import TestClient
 from main import app
 
 
-class EnterpriseIntegrationPlatformApiTests(unittest.TestCase):
+class DataIntegrationToolApiTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.environment = patch.dict(
             os.environ,
             {
-                "ENTERPRISE_INTEGRATION_PLATFORM_DB_PATH": str(
+                "DATA_INTEGRATION_TOOL_DB_PATH": str(
                     Path(self.temp_dir.name) / "api.db"
                 ),
-                "ENTERPRISE_INTEGRATION_PLATFORM_JWT_SECRET":
+                "DATA_INTEGRATION_TOOL_JWT_SECRET":
                     "test-secret-long-enough-for-hmac-sha256",
-                "ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_EMAIL": "admin@example.com",
-                "ENTERPRISE_INTEGRATION_PLATFORM_ADMIN_PASSWORD": "test-password",
+                "DATA_INTEGRATION_TOOL_ADMIN_EMAIL": "admin@example.com",
+                "DATA_INTEGRATION_TOOL_ADMIN_PASSWORD": "test-password",
                 "OPENAI_API_KEY": "",
             },
         )

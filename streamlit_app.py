@@ -12,7 +12,7 @@ class IntegrationPlatformApiError(Exception):
 
 def api_request(method: str, path: str, payload: dict | None = None, token: str | None = None):
     base_url = os.getenv(
-        "ENTERPRISE_INTEGRATION_PLATFORM_API_URL",
+        "DATA_INTEGRATION_TOOL_API_URL",
         "http://localhost:8000",
     ).rstrip("/")
     body = json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -33,7 +33,7 @@ def api_request(method: str, path: str, payload: dict | None = None, token: str 
         raise IntegrationPlatformApiError(f"API returned {exc.code}: {detail}") from exc
     except URLError as exc:
         raise IntegrationPlatformApiError(
-            f"Could not connect to Enterprise Integration Platform: {exc.reason}"
+            f"Could not connect to Data Integration Tool: {exc.reason}"
         ) from exc
 
 
@@ -56,9 +56,9 @@ def login() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Enterprise Integration Platform", layout="wide")
-    st.title("Enterprise Integration Platform")
-    st.caption("Enterprise integration routing, delivery retries, and auditability")
+    st.set_page_config(page_title="Data Integration Tool", layout="wide")
+    st.title("Data Integration Tool")
+    st.caption("Data integration routing, delivery retries, and auditability")
 
     if "relay_token" not in st.session_state:
         login()
