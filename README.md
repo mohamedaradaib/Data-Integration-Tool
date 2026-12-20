@@ -36,8 +36,8 @@ The Streamlit interface provides an operational view while FastAPI exposes the R
 1. Clone the repository and install the dependencies:
 
 ```bash
-git clone https://github.com/mohamedaradaib/Enterprise-Integration-Platform.git
-cd Enterprise-Integration-Platform
+git clone https://github.com/mohamedaradaib/Data-Integration-Tool.git
+cd Data-Integration-Tool
 uv sync
 ```
 
