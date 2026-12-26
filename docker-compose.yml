@@ -1,15 +1,32 @@
 services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: data_integration_tool
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - integration_platform_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d data_integration_tool"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   api:
     build: .
     ports:
       - "8000:8000"
     environment:
-      DATA_INTEGRATION_TOOL_DB_PATH: /data/data_integration_tool.db
+      DATA_INTEGRATION_TOOL_DATABASE_URL: postgresql://postgres:postgres@postgres:5432/data_integration_tool
       DATA_INTEGRATION_TOOL_JWT_SECRET: ${DATA_INTEGRATION_TOOL_JWT_SECRET:-replace-this-for-production}
       DATA_INTEGRATION_TOOL_ADMIN_EMAIL: ${DATA_INTEGRATION_TOOL_ADMIN_EMAIL:-admin@integration.local}
       DATA_INTEGRATION_TOOL_ADMIN_PASSWORD: ${DATA_INTEGRATION_TOOL_ADMIN_PASSWORD:-change-me-now}
-    volumes:
-      - integration_platform_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
-  integration_platform_data:
+  integration_platform_postgres:
