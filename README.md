@@ -17,19 +17,19 @@ A Data Integration Application designed for routing data, managing delivery retr
 - Python
 - FastAPI
 - Streamlit
-- SQLite
+- PostgreSQL
 - Pydantic
 - JWT
 - Docker
 - uv
 
 ## How It Works
-The Streamlit interface provides an operational view while FastAPI exposes the REST API and SQLite persists data in `data_integration_tool.db`. The architecture separates API models, persistence, delivery state, analytics, audit logging.
+The Streamlit interface provides an operational view while FastAPI exposes the REST API and PostgreSQL persists data. The architecture separates API models, persistence, delivery state, analytics, audit logging.
 
 ## Getting Started
 ### Prerequisites
 
-- Docker
+- Docker and Docker Compose
 
 ### Installation
 
