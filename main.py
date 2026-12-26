@@ -2,13 +2,12 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
 import os
-from pathlib import Path
 import secrets
-import sqlite3
 
 import jwt
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from psycopg import errors as psycopg_errors
 from pydantic import BaseModel, ConfigDict, Field
 from insights import (
     AIInsightsNotConfigured,
@@ -79,13 +78,11 @@ def verify_password(password: str, encoded: str) -> bool:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    database_path = Path(
-        os.getenv(
-            "DATA_INTEGRATION_TOOL_DB_PATH",
-            "data_integration_tool.db",
-        )
+    database_url = os.getenv(
+        "DATA_INTEGRATION_TOOL_DATABASE_URL",
+        "postgresql://postgres:postgres@localhost:5432/data_integration_tool",
     )
-    app.state.store = RelayStore(database_path)
+    app.state.store = RelayStore(database_url)
     admin_email = os.getenv(
         "DATA_INTEGRATION_TOOL_ADMIN_EMAIL",
         "admin@integration.local",
@@ -171,7 +168,7 @@ def create_integration(
 ) -> dict:
     try:
         integration = store.create_integration(payload.model_dump())
-    except sqlite3.IntegrityError as exc:
+    except psycopg_errors.UniqueViolation as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, "Integration name already exists") from exc
     store.add_audit(user["email"], "integration.created", "integration", integration["id"], payload.model_dump())
     return integration
@@ -186,7 +183,7 @@ def update_integration(
 ) -> dict:
     try:
         updated = store.update_integration(integration_id, payload.model_dump(exclude_unset=True))
-    except sqlite3.IntegrityError as exc:
+    except psycopg_errors.UniqueViolation as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, "Integration name already exists") from exc
     if updated is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Integration not found")
