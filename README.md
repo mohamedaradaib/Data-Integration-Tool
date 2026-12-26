@@ -29,7 +29,7 @@ The Streamlit interface provides an operational view while FastAPI exposes the R
 ## Getting Started
 ### Prerequisites
 
-- [uv](https://docs.astral.sh/uv/)
+- Docker
 
 ### Installation
 
