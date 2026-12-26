@@ -10,6 +10,7 @@ requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.141.1",
     "openai>=2.53.0",
+    "psycopg[binary]>=3.2.10",
     "streamlit>=1.61.1",
     "uvicorn>=0.52.1",
     "pyjwt>=2.10.1",
