@@ -1,23 +1,20 @@
 import os
-import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+import psycopg
 
-from main import app
+from main import app, password_hash
 
 
 class DataIntegrationToolApiTests(unittest.TestCase):
     def setUp(self):
-        self.temp_dir = tempfile.TemporaryDirectory()
         self.environment = patch.dict(
             os.environ,
             {
-                "DATA_INTEGRATION_TOOL_DB_PATH": str(
-                    Path(self.temp_dir.name) / "api.db"
-                ),
+                "DATA_INTEGRATION_TOOL_DATABASE_URL":
+                    "postgresql://postgres:postgres@localhost:5432/data_integration_tool",
                 "DATA_INTEGRATION_TOOL_JWT_SECRET":
                     "test-secret-long-enough-for-hmac-sha256",
                 "DATA_INTEGRATION_TOOL_ADMIN_EMAIL": "admin@example.com",
@@ -28,6 +25,15 @@ class DataIntegrationToolApiTests(unittest.TestCase):
         self.environment.start()
         self.context = TestClient(app)
         self.client = self.context.__enter__()
+        with psycopg.connect(
+            "postgresql://postgres:postgres@localhost:5432/data_integration_tool"
+        ) as connection:
+            connection.execute(
+                "TRUNCATE TABLE audit_events, deliveries, integrations, users RESTART IDENTITY CASCADE"
+            )
+        app.state.store.create_user(
+            "admin@example.com", password_hash("test-password"), "admin"
+        )
         login = self.client.post(
             "/auth/login",
             json={"email": "admin@example.com", "password": "test-password"},
@@ -38,7 +44,6 @@ class DataIntegrationToolApiTests(unittest.TestCase):
     def tearDown(self):
         self.context.__exit__(None, None, None)
         self.environment.stop()
-        self.temp_dir.cleanup()
 
     def test_health_auth_and_integration_flow(self):
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
