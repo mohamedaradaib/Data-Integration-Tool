@@ -171,7 +171,7 @@ wheels = [
 ]
 
 [[package]]
-name = "data-integration-tool"
+name = "data-integration-application"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

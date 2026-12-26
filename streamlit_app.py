@@ -33,7 +33,7 @@ def api_request(method: str, path: str, payload: dict | None = None, token: str 
         raise IntegrationPlatformApiError(f"API returned {exc.code}: {detail}") from exc
     except URLError as exc:
         raise IntegrationPlatformApiError(
-            f"Could not connect to Data Integration Tool: {exc.reason}"
+            f"Could not connect to Data Integration Application: {exc.reason}"
         ) from exc
 
 
@@ -56,8 +56,8 @@ def login() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Data Integration Tool", layout="wide")
-    st.title("Data Integration Tool")
+    st.set_page_config(page_title="Data Integration Application", layout="wide")
+    st.title("Data Integration Application")
     st.caption("Data integration routing, delivery retries, and auditability")
 
     if "relay_token" not in st.session_state:

@@ -1,5 +1,5 @@
 [project]
-name = "data-integration-tool"
+name = "data-integration-application"
 version = "0.1.0"
 description = "A lightweight data integration and delivery tool"
 readme = "README.md"

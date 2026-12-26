@@ -1,6 +1,6 @@
-# Data Integration Tool
+# Data Integration Application
 
-A Data Integration Tool designed for routing data, managing delivery retries, preserving idempotency, and producing audit trails.
+A Data Integration Application designed for routing data, managing delivery retries, preserving idempotency, and producing audit trails.
 
 ## Features
 

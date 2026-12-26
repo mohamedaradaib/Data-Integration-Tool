@@ -100,8 +100,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Data Integration Tool",
-    description="A data integration tool for routing, retries, and auditability",
+    title="Data Integration Application",
+    description="A data integration application for routing, retries, and auditability",
     version="1.0.0",
     lifespan=lifespan,
 )
